@@ -1,0 +1,32 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - name: Start the app (offline rule engine, no API key)
+        run: |
+          node server.js > server.log 2>&1 &
+          for i in $(seq 1 50); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 0.3; done
+      - run: node tests/e2e.js
+      - if: failure()
+        run: cat server.log
