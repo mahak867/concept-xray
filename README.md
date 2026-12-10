@@ -120,7 +120,7 @@ Run the dev server (opens on http://localhost:3000):
 npm run dev
 ```
 
-To use Gemini, set the key first:
+To use Gemini, set the key first (all variables the code reads are listed in [`.env.example`](.env.example)):
 
 ```bash
 GEMINI_API_KEY=... npm run dev
